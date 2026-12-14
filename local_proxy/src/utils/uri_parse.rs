@@ -110,7 +110,7 @@ impl TryInto<Uri> for ParsedUri {
 
         // 接続先情報の部分を組み立てる
         if let Some(hostname) = self.hostname {
-            // IPv6 は "[::1]" のように括弧付きで出力する。
+            // IPv6 は`[::1]`のように括弧付きで出力する
             authority.push_str(&hostname.to_string_url_style());
         }
         if let Some(port) = self.port {

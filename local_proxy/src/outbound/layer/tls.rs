@@ -7,6 +7,9 @@ use std::sync::Arc;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio_rustls::{rustls, TlsConnector};
 
+/// あらかじめ設定済みのTlsConnector
+/// ルート証明書はOSのネイティブストアから読み込む
+/// クライアント証明書は使わない
 static CONNECTOR: Lazy<TlsConnector> = Lazy::new(|| {
     let mut certs = rustls::RootCertStore::empty();
     for cert in rustls_native_certs::load_native_certs().unwrap() {
@@ -20,6 +23,7 @@ static CONNECTOR: Lazy<TlsConnector> = Lazy::new(|| {
     TlsConnector::from(Arc::new(config))
 });
 
+/// ストリームをTLSで包むラッパー
 pub struct TlsClient();
 
 impl TlsClient {
@@ -30,6 +34,8 @@ impl TlsClient {
 
 #[async_trait]
 impl Layer for TlsClient {
+    /// `stream`をTLSで包んで返す
+    /// `addr`の`hostname`はSNIや証明書の検証対象として使われる
     async fn wrap<RW>(&self, stream: RW, addr: &SocketAddr) -> Result<Connection, Error>
     where
         RW: AsyncRead + AsyncWrite + Unpin + Send + 'static,

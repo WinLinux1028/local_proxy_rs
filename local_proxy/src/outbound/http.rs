@@ -130,10 +130,12 @@ impl ProxyOutBound for HttpProxy {
                 .insert("proxy-authorization", format!("Basic {}", auth).parse()?);
         }
 
-        // Upgradeが行われた場合, 双方のストリームを接続する
+        // リクエストを送信する
         let client = hyper::upgrade::on(&mut request);
         let mut response = sender.send_request(request).await?;
         let server = hyper::upgrade::on(&mut response);
+
+        // Upgradeが行われた場合, クライアントとサーバー間でバイト列を双方向にコピーする
         if response.status() == StatusCode::SWITCHING_PROTOCOLS {
             tokio::spawn(Self::proxy_upgrade(client, server));
         }
